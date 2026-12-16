@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -75,14 +76,19 @@ public class StudentPortalService {
 
     @Transactional(readOnly = true)
     public List<RegistrationDto> getMyRegistrations(UUID studentId) {
-        return registrationRepository.findAllByStudentIdOrderByRegisteredAtDesc(studentId)
-                .stream()
+        List<EventRegistration> regs = registrationRepository.findAllByStudentIdOrderByRegisteredAtDesc(studentId);
+        if (regs.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, Long> counts = eventService.getRegistrationCountMap();
+        return regs.stream()
                 .map(r -> new RegistrationDto(
                         r.getId(),
                         r.getEvent().getId(),
                         r.getStatus().name().toLowerCase(),
                         r.getRegisteredAt(),
-                        eventService.toDto(r.getEvent())))
+                        com.univents.dto.EventDtos.EventDto.from(
+                                r.getEvent(), counts.getOrDefault(r.getEvent().getId(), 0L), true)))
                 .toList();
     }
 
@@ -107,10 +113,11 @@ public class StudentPortalService {
 
     @Transactional(readOnly = true)
     public List<EventDto> getSavedEvents(UUID studentId) {
-        return savedEventRepository.findAllByStudentIdOrderBySavedAtDesc(studentId)
-                .stream()
-                .map(s -> eventService.toDto(s.getEvent()))
-                .toList();
+        List<SavedEvent> saved = savedEventRepository.findAllByStudentIdOrderBySavedAtDesc(studentId);
+        if (saved.isEmpty()) {
+            return List.of();
+        }
+        return eventService.toDtos(saved.stream().map(SavedEvent::getEvent).toList(), true);
     }
 
     @Transactional
@@ -135,9 +142,66 @@ public class StudentPortalService {
 
     @Transactional(readOnly = true)
     public List<SubmissionDto> getMySubmissions(UUID studentId) {
-        return submissionRepository.findAllByStudentIdOrderByCreatedAtDesc(studentId)
+        List<EventSubmission> subs = submissionRepository.findAllByStudentIdOrderByCreatedAtDesc(studentId);
+        if (subs.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, Long> counts = eventService.getRegistrationCountMap();
+        Map<UUID, Long> fbCounts = new java.util.HashMap<>();
+        for (Object[] row : feedbackRepository.countGroupedByEventId()) {
+            fbCounts.put((UUID) row[0], ((Number) row[1]).longValue());
+        }
+        return subs.stream()
+                .map(s -> {
+                    UUID evId = s.getApprovedEvent() != null ? s.getApprovedEvent().getId() : null;
+                    long regCount = evId != null ? counts.getOrDefault(evId, 0L) : 0L;
+                    long fbCount = evId != null ? fbCounts.getOrDefault(evId, 0L) : 0L;
+                    return SubmissionDto.from(s, regCount, fbCount);
+                })
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<FeedbackDto> getSubmissionFeedback(UUID studentId, UUID submissionId) {
+        EventSubmission submission = submissionRepository.findById(submissionId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Submission not found."));
+        if (!submission.getStudent().getId().equals(studentId)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "You can only view feedback for events you created.");
+        }
+        if (submission.getApprovedEvent() == null) {
+            return List.of();
+        }
+        return feedbackRepository.findAllByEventIdOrderByCreatedAtDesc(submission.getApprovedEvent().getId())
                 .stream()
-                .map(SubmissionDto::from)
+                .map(FeedbackDto::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ParticipantSummaryDto> getSubmissionParticipants(UUID studentId, UUID submissionId) {
+        EventSubmission submission = submissionRepository.findById(submissionId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Submission not found."));
+        if (!submission.getStudent().getId().equals(studentId)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "You can only view participants for events you created.");
+        }
+        if (submission.getApprovedEvent() == null) {
+            return List.of();
+        }
+        return registrationRepository.findAllByEventIdOrderByRegisteredAtAsc(submission.getApprovedEvent().getId())
+                .stream()
+                .map(reg -> {
+                    User u = reg.getStudent();
+                    return new ParticipantSummaryDto(
+                            u.getId(),
+                            u.getStudentId(),
+                            u.getFullName(),
+                            u.getDepartment(),
+                            u.getYearOfStudy(),
+                            u.getSection(),
+                            u.getPhone(),
+                            reg.getRegisteredAt()
+                    );
+                })
                 .toList();
     }
 
@@ -152,7 +216,13 @@ public class StudentPortalService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Only approved events can open or close registrations.");
         }
         eventService.setRegistrationClosed(submission.getApprovedEvent().getId(), closed);
-        return SubmissionDto.from(submission);
+        long count = registrationRepository.countByEventId(submission.getApprovedEvent().getId());
+        return SubmissionDto.from(submission, count);
+    }
+
+    @Transactional(readOnly = true)
+    public List<EventDto> getFeedbackEligibleEvents() {
+        return eventService.listEndedApprovedEvents();
     }
 
     @Transactional
@@ -161,7 +231,14 @@ public class StudentPortalService {
         Feedback feedback = new Feedback();
         feedback.setStudent(student);
         if (req.eventId() != null) {
-            feedback.setEvent(eventService.findEventById(req.eventId()));
+            Event event = eventService.findEventById(req.eventId());
+            if (event.getStatus() != ApprovalStatus.APPROVED) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Cannot submit feedback for an unapproved event.");
+            }
+            if (!eventService.isEventEnded(event)) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Feedback portal for this event opens only after the event is over.");
+            }
+            feedback.setEvent(event);
         }
         feedback.setRating(req.rating());
         feedback.setSubject(req.subject().trim());

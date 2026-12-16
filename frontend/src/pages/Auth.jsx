@@ -63,8 +63,13 @@ const Auth = () => {
     <div className="min-h-screen bg-cream-100 flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-cream-200 p-7 sm:p-8 space-y-6">
         <div className="flex items-center justify-between">
-          <Link to="/" className="font-quiche text-2xl text-brown-800 tracking-tight">
-            UniVents<span className="text-brown-400">.</span>
+          <Link to="/" className="flex items-center gap-2 font-quiche text-xl text-brown-800 tracking-tight">
+            <img
+              src="/univents-logo.png"
+              alt="UniVents Logo"
+              className="h-10 w-auto rounded-lg border border-cream-200"
+            />
+            <span>UniVents</span>
           </Link>
           <Link
             to="/"

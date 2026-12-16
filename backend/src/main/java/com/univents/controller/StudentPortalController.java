@@ -95,6 +95,25 @@ public class StudentPortalController {
         return ResponseEntity.ok(portalService.setSubmissionRegistrationClosed(principal.getId(), id, closed));
     }
 
+    @GetMapping("/student/submissions/{id}/participants")
+    public ResponseEntity<List<ParticipantSummaryDto>> submissionParticipants(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID id) {
+        return ResponseEntity.ok(portalService.getSubmissionParticipants(principal.getId(), id));
+    }
+
+    @GetMapping("/student/submissions/{id}/feedback")
+    public ResponseEntity<List<FeedbackDto>> submissionFeedback(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID id) {
+        return ResponseEntity.ok(portalService.getSubmissionFeedback(principal.getId(), id));
+    }
+
+    @GetMapping("/student/feedback/eligible-events")
+    public ResponseEntity<List<EventDto>> feedbackEligibleEvents() {
+        return ResponseEntity.ok(portalService.getFeedbackEligibleEvents());
+    }
+
     @GetMapping("/student/feedback")
     public ResponseEntity<List<FeedbackDto>> myFeedback(
             @AuthenticationPrincipal UserPrincipal principal) {

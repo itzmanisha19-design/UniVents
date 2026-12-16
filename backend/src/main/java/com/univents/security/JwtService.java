@@ -58,5 +58,17 @@ public class JwtService {
             return false;
         }
     }
+
+    public UUID extractUserIdIfValid(String token) {
+        try {
+            Claims claims = parseClaims(token);
+            if (!claims.getExpiration().after(new Date())) {
+                return null;
+            }
+            return UUID.fromString(claims.getSubject());
+        } catch (Exception ex) {
+            return null;
+        }
+    }
 }
 

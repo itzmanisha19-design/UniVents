@@ -12,8 +12,12 @@ import java.util.List;
 import java.util.UUID;
 
 public interface EventSubmissionRepository extends JpaRepository<EventSubmission, UUID> {
-    List<EventSubmission> findAllByStudentIdOrderByCreatedAtDesc(UUID studentId);
+    @Query("select s from EventSubmission s join fetch s.student left join fetch s.approvedEvent where s.student.id = :studentId order by s.createdAt desc")
+    List<EventSubmission> findAllByStudentIdOrderByCreatedAtDesc(@Param("studentId") UUID studentId);
+
+    @Query("select s from EventSubmission s join fetch s.student left join fetch s.approvedEvent order by s.createdAt desc")
     List<EventSubmission> findAllByOrderByCreatedAtDesc();
+
     long countByStatus(ApprovalStatus status);
 
     @Modifying

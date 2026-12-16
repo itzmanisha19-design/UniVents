@@ -1,5 +1,6 @@
 package com.univents.security;
 
+import com.univents.model.Role;
 import com.univents.model.User;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -18,11 +19,15 @@ public class UserPrincipal implements UserDetails {
     private final boolean banned;
 
     public UserPrincipal(User user) {
-        this.id = user.getId();
-        this.email = user.getEmail();
-        this.passwordHash = user.getPasswordHash();
-        this.role = user.getRole().name().toLowerCase();
-        this.banned = user.isBanned();
+        this(user.getId(), user.getEmail(), user.getPasswordHash(), user.getRole(), user.isBanned());
+    }
+
+    public UserPrincipal(UUID id, String email, String passwordHash, Role role, boolean banned) {
+        this.id = id;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.role = role.name().toLowerCase();
+        this.banned = banned;
     }
 
     public UUID getId() {

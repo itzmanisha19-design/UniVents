@@ -100,6 +100,9 @@ export const studentApi = {
       method: 'PATCH',
       body: JSON.stringify({ registrationClosed }),
     }),
+  getSubmissionParticipants: (id) => apiFetch(`/student/submissions/${id}/participants`),
+  getSubmissionFeedback: (id) => apiFetch(`/student/submissions/${id}/feedback`),
+  getFeedbackEligibleEvents: () => apiFetch('/student/feedback/eligible-events'),
   getFeedback: () => apiFetch('/student/feedback'),
   submitFeedback: (payload) =>
     apiFetch('/student/feedback', { method: 'POST', body: JSON.stringify(payload) }),

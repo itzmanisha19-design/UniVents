@@ -33,8 +33,13 @@ const AdminAuth = () => {
     <div className="min-h-screen bg-cream-100 flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-brown-800 text-vanilla rounded-3xl shadow-xl p-7 sm:p-8 space-y-6">
         <div className="flex items-center justify-between">
-          <Link to="/" className="font-quiche text-2xl text-vanilla tracking-tight">
-            UniVents<span className="text-cream-200/70">.</span>
+          <Link to="/" className="flex items-center gap-2 font-quiche text-xl text-vanilla tracking-tight">
+            <img
+              src="/univents-logo.png"
+              alt="UniVents Logo"
+              className="h-10 w-auto rounded-lg shadow-sm"
+            />
+            <span>UniVents</span>
           </Link>
           <Link
             to="/"

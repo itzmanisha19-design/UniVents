@@ -8,9 +8,16 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
           
           <div className="col-span-1 md:col-span-2">
-            <h2 className="text-3xl font-black tracking-tighter mb-4">
-              UniVents<span className="text-brown-400">.</span>
-            </h2>
+            <div className="flex items-center gap-3 mb-4">
+              <img
+                src="/univents-logo.png"
+                alt="UniVents Logo"
+                className="h-12 w-auto rounded-xl shadow-sm"
+              />
+              <h2 className="text-2xl font-quiche tracking-tight text-cream-100">
+                UniVents
+              </h2>
+            </div>
             <p className="text-cream-200 font-medium text-lg mb-6">
               Your campus. Your events. Your experience.
             </p>

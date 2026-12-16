@@ -46,6 +46,10 @@ public class EventDtos {
             Instant createdAt
     ) {
         public static EventDto from(Event e, long registrationCount) {
+            return from(e, registrationCount, true);
+        }
+
+        public static EventDto from(Event e, long registrationCount, boolean includeRegistrationUrl) {
             return new EventDto(
                     e.getId(),
                     e.getTitle(),
@@ -56,7 +60,7 @@ public class EventDtos {
                     e.getStartTime(),
                     e.getEndTime(),
                     e.getPosterUrl(),
-                    e.getRegistrationUrl(),
+                    includeRegistrationUrl ? e.getRegistrationUrl() : null,
                     e.getStatus().name().toLowerCase(),
                     e.isFeatured(),
                     e.isRegistrationClosed(),

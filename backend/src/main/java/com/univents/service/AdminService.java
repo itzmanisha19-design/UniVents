@@ -5,6 +5,7 @@ import com.univents.dto.PortalDtos.*;
 import com.univents.exception.ApiException;
 import com.univents.model.*;
 import com.univents.repository.*;
+import com.univents.security.CustomUserDetailsService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +22,7 @@ public class AdminService {
     private final FeedbackRepository feedbackRepository;
     private final AuthService authService;
     private final EventService eventService;
+    private final CustomUserDetailsService userDetailsService;
 
     public AdminService(
             UserRepository userRepository,
@@ -28,13 +30,15 @@ public class AdminService {
             EventSubmissionRepository submissionRepository,
             FeedbackRepository feedbackRepository,
             AuthService authService,
-            EventService eventService) {
+            EventService eventService,
+            CustomUserDetailsService userDetailsService) {
         this.userRepository = userRepository;
         this.eventRepository = eventRepository;
         this.submissionRepository = submissionRepository;
         this.feedbackRepository = feedbackRepository;
         this.authService = authService;
         this.eventService = eventService;
+        this.userDetailsService = userDetailsService;
     }
 
     @Transactional
@@ -65,7 +69,9 @@ public class AdminService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Only student accounts can be banned/unbanned.");
         }
         student.setBanned(banned);
-        return UserDto.from(userRepository.save(student));
+        User saved = userRepository.save(student);
+        userDetailsService.evictUser(studentId);
+        return UserDto.from(saved);
     }
 
     @Transactional(readOnly = true)

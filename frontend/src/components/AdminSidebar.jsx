@@ -30,11 +30,16 @@ const AdminSidebar = () => {
 
   return (
     <div className="w-64 bg-cherry text-vanilla flex flex-col h-screen sticky top-0">
-      <div className="p-6 border-b border-white/10">
-        <NavLink to="/admin/dashboard" className="text-vanilla font-normal text-3xl tracking-tighter font-quiche block">
-          UniVents
+      <div className="p-5 border-b border-white/10">
+        <NavLink to="/admin/dashboard" className="flex items-center gap-2.5 text-vanilla font-normal text-2xl tracking-tight font-quiche">
+          <img
+            src="/univents-logo.png"
+            alt="UniVents Logo"
+            className="h-10 w-auto rounded-lg shadow-sm"
+          />
+          <span>UniVents</span>
         </NavLink>
-        <p className="text-[10px] font-mono text-vanilla/60 mt-1 uppercase tracking-widest">Admin Console</p>
+        <p className="text-[10px] font-mono text-vanilla/60 mt-1.5 uppercase tracking-widest">Admin Console</p>
       </div>
 
       <div className="flex-1 overflow-y-auto py-4">

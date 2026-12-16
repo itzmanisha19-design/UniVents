@@ -28,8 +28,13 @@ const StudentNavbar = () => {
         <div className="flex justify-between items-center h-20">
           
           <div className="flex-shrink-0 flex items-center gap-2">
-            <Link to="/student" className="text-3xl font-quiche font-bold text-brown-800 tracking-tight">
-              UniVents<span className="text-brown-400">.</span>
+            <Link to="/student" className="flex items-center gap-2 text-2xl font-quiche font-bold text-brown-800 tracking-tight">
+              <img
+                src="/univents-logo.png"
+                alt="UniVents Logo"
+                className="h-10 w-auto rounded-lg border border-cream-200"
+              />
+              <span>UniVents</span>
             </Link>
           </div>
 

@@ -17,9 +17,6 @@ import {
   Calendar,
   Clock,
   MapPin,
-  ExternalLink,
-  Copy,
-  Check,
   X,
   ChevronLeft,
   ChevronRight,
@@ -34,7 +31,7 @@ const HeroSection = ({ events, onSelectEvent }) => (
           welcome to
         </span>
         <h1 className="text-5xl md:text-7xl font-quiche font-normal text-brown-800 leading-tight tracking-tight">
-          UniVents<span className="text-brown-600">.</span>
+          UniVents
         </h1>
       </div>
       <p className="text-sm md:text-base font-mono font-medium text-brown-800/70 mb-10 max-w-2xl mx-auto leading-relaxed tracking-[0.2em] uppercase">
@@ -283,7 +280,7 @@ const FeaturedEvent = ({ events, onSelectEvent }) => {
                   onClick={() => onSelectEvent(event)}
                   className="inline-flex items-center justify-center px-8 py-4 bg-vanilla text-brown-800 font-bold uppercase tracking-widest text-xs rounded-full hover:bg-cream-200 transition-colors w-full sm:w-auto shadow-lg hover:-translate-y-0.5 cursor-pointer"
                 >
-                  {event.registrationClosed ? 'View Details (Entries Closed)' : 'View Details & Apply Form'}
+                  {event.registrationClosed ? 'View Details (Entries Closed)' : 'View Details & Register'}
                 </button>
               </div>
             </div>
@@ -329,19 +326,7 @@ const FeaturedEvent = ({ events, onSelectEvent }) => {
 };
 
 const EventDetailModal = ({ event, onClose }) => {
-  const [copied, setCopied] = useState(false);
   if (!event) return null;
-
-  const handleCopy = async () => {
-    if (!event.registrationUrl) return;
-    try {
-      await navigator.clipboard.writeText(event.registrationUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  };
 
   return (
     <div
@@ -385,38 +370,26 @@ const EventDetailModal = ({ event, onClose }) => {
             <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
               <Lock size={16} /> Participant entry has been closed by the organizer.
             </div>
-          ) : event.registrationUrl ? (
-            <div className="p-4 rounded-2xl bg-cream-100 border border-cream-200 space-y-3">
-              <p className="text-[11px] font-bold font-mono uppercase tracking-widest text-brown-800">
-                Application / Registration Form URL
-              </p>
-              <p className="text-xs font-mono text-brown-700 break-all">{event.registrationUrl}</p>
-              <div className="flex flex-wrap gap-3">
-                <a
-                  href={event.registrationUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 py-3 px-5 bg-cherry text-vanilla rounded-full font-bold uppercase tracking-wider text-xs text-center hover:bg-brown-600 transition-colors flex items-center justify-center gap-2"
-                >
-                  <ExternalLink size={15} /> Open Apply Form
-                </a>
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  className="py-3 px-5 bg-white border border-cream-200 text-brown-800 rounded-full font-bold uppercase tracking-wider text-xs hover:bg-cream-200/50 transition-colors flex items-center gap-1.5"
-                >
-                  {copied ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy URL</>}
-                </button>
-              </div>
-            </div>
           ) : (
-            <div className="pt-2">
-              <Link
-                to="/login"
-                className="block w-full py-3 bg-brown-800 text-cream-100 rounded-full font-bold uppercase tracking-wider text-xs text-center hover:bg-brown-600 transition-colors"
-              >
-                Log In to Register on Portal
-              </Link>
+            <div className="p-4 rounded-2xl bg-cream-100 border border-cream-200 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-brown-800">
+                <Lock size={15} className="text-cherry shrink-0" />
+                <span>Sign in or create a student account to access the Apply Form and register for this event.</span>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  to="/login"
+                  className="flex-1 py-3 px-5 bg-cherry text-vanilla rounded-full font-bold uppercase tracking-wider text-xs text-center hover:bg-brown-600 transition-colors"
+                >
+                  Log In to Register
+                </Link>
+                <Link
+                  to="/register"
+                  className="py-3 px-5 bg-white border border-cream-200 text-brown-800 rounded-full font-bold uppercase tracking-wider text-xs text-center hover:bg-cream-200/50 transition-colors"
+                >
+                  Sign Up
+                </Link>
+              </div>
             </div>
           )}
         </div>

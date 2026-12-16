@@ -10,8 +10,13 @@ const Navbar = () => {
           
           {/* Logo */}
           <div className="flex-shrink-0 flex items-center">
-            <Link to="/" className="text-vanilla font-normal text-4xl tracking-tighter font-quiche">
-              UniVents
+            <Link to="/" className="flex items-center gap-2.5 text-vanilla font-normal text-2xl tracking-tight font-quiche">
+              <img
+                src="/univents-logo.png"
+                alt="UniVents Logo"
+                className="h-11 w-auto rounded-xl shadow-sm"
+              />
+              <span>UniVents</span>
             </Link>
           </div>
 

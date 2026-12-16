@@ -62,8 +62,9 @@ public class AuthService {
             throw new ApiException(HttpStatus.FORBIDDEN, "Your account has been suspended. Contact an administrator.");
         }
 
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(user.getEmail(), request.password()));
+        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid email or password.");
+        }
 
         if (request.portal() != null && !request.portal().isBlank()) {
             String portal = request.portal().trim().toLowerCase();

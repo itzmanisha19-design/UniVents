@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Send, Star } from 'lucide-react';
-import { eventsApi, studentApi } from '../services/api';
+import { Lock, Send, Star } from 'lucide-react';
+import { studentApi } from '../services/api';
 
 const Feedback = () => {
   const [events, setEvents] = useState([]);
@@ -18,7 +18,7 @@ const Feedback = () => {
     try {
       setError('');
       const [evList, myFb] = await Promise.all([
-        eventsApi.listApproved(),
+        studentApi.getFeedbackEligibleEvents().catch(() => []),
         studentApi.getFeedback(),
       ]);
       setEvents(evList);
@@ -82,7 +82,9 @@ const Feedback = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
-            <label className="block text-xs font-bold font-mono uppercase tracking-widest text-brown-800 mb-2">Event (Optional)</label>
+            <label className="block text-xs font-bold font-mono uppercase tracking-widest text-brown-800 mb-2">
+              Completed Event (Optional)
+            </label>
             <select
               value={eventId}
               onChange={(e) => setEventId(e.target.value)}
@@ -90,9 +92,17 @@ const Feedback = () => {
             >
               <option value="">General Platform Feedback</option>
               {events.map((ev) => (
-                <option key={ev.id} value={ev.id}>{ev.title}</option>
+                <option key={ev.id} value={ev.id}>
+                  {ev.title} ({ev.date})
+                </option>
               ))}
             </select>
+            <p className="text-[11px] text-brown-800/65 mt-1.5 flex items-center gap-1">
+              <Lock size={11} className="shrink-0" />
+              {events.length === 0
+                ? 'No finished events yet — event feedback opens only after an event is over.'
+                : 'Only events that have already ended are open for event feedback.'}
+            </p>
           </div>
 
           <div>

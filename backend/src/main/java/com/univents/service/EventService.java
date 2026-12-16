@@ -14,7 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -45,55 +47,64 @@ public class EventService {
     @Scheduled(fixedRate = 60000)
     @Transactional
     public int purgeExpiredEvents() {
-        LocalDate today = LocalDate.now();
-        LocalTime nowTime = LocalTime.now();
-
-        List<UUID> expiredIds = eventRepository.findAllByEventDateLessThanEqual(today)
-                .stream()
-                .filter(e -> isExpired(e, today, nowTime))
-                .map(Event::getId)
-                .toList();
-        if (expiredIds.isEmpty()) {
-            return 0;
-        }
-        deleteEventsByIds(expiredIds);
-        return expiredIds.size();
+        // Ended events are hidden from active feeds and retained in DB so students can submit post-event feedback.
+        return 0;
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public List<EventDto> listApprovedEvents(String category, String search) {
-        purgeExpiredEvents();
+        return listApprovedEvents(category, search, true);
+    }
+
+    @Transactional(readOnly = true)
+    public List<EventDto> listApprovedEvents(String category, String search, boolean includeRegistrationUrl) {
+        LocalDate today = LocalDate.now();
+        LocalTime nowTime = LocalTime.now();
         String catFilter = category == null ? "" : category.trim().toLowerCase();
         String searchFilter = search == null ? "" : search.trim().toLowerCase();
 
-        return eventRepository.findAllByStatusOrderByEventDateAscStartTimeAscCreatedAtAsc(ApprovalStatus.APPROVED)
+        List<Event> filtered = eventRepository.findAllByStatusOrderByEventDateAscStartTimeAscCreatedAtAsc(ApprovalStatus.APPROVED)
                 .stream()
+                .filter(e -> !isExpired(e, today, nowTime))
                 .filter(e -> catFilter.isEmpty() || e.getCategory().toLowerCase().equals(catFilter))
                 .filter(e -> searchFilter.isEmpty()
                         || e.getTitle().toLowerCase().contains(searchFilter)
                         || e.getCategory().toLowerCase().contains(searchFilter)
                         || e.getVenue().toLowerCase().contains(searchFilter))
-                .map(this::toDto)
                 .toList();
+        return toDtos(filtered, includeRegistrationUrl);
     }
 
-    @Transactional
-    public List<EventDto> listAllEventsForAdmin() {
-        purgeExpiredEvents();
-        return eventRepository.findAllByOrderByEventDateAscStartTimeAscCreatedAtAsc()
+    @Transactional(readOnly = true)
+    public List<EventDto> listEndedApprovedEvents() {
+        LocalDate today = LocalDate.now();
+        LocalTime nowTime = LocalTime.now();
+
+        List<Event> ended = eventRepository.findAllByStatusOrderByEventDateAscStartTimeAscCreatedAtAsc(ApprovalStatus.APPROVED)
                 .stream()
-                .map(this::toDto)
+                .filter(e -> isExpired(e, today, nowTime))
                 .toList();
+        return toDtos(ended, false);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
+    public List<EventDto> listAllEventsForAdmin() {
+        List<Event> all = eventRepository.findAllByOrderByEventDateAscStartTimeAscCreatedAtAsc();
+        return toDtos(all, true);
+    }
+
+    @Transactional(readOnly = true)
     public EventDto getApprovedEvent(UUID eventId) {
-        purgeExpiredEvents();
+        return getApprovedEvent(eventId, true);
+    }
+
+    @Transactional(readOnly = true)
+    public EventDto getApprovedEvent(UUID eventId, boolean includeRegistrationUrl) {
         Event event = findEventById(eventId);
-        if (event.getStatus() != ApprovalStatus.APPROVED) {
+        if (event.getStatus() != ApprovalStatus.APPROVED || isEventEnded(event)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "Event not found.");
         }
-        return toDto(event);
+        return toDto(event, includeRegistrationUrl);
     }
 
     @Transactional
@@ -136,9 +147,31 @@ public class EventService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Event not found."));
     }
 
+    public Map<UUID, Long> getRegistrationCountMap() {
+        Map<UUID, Long> counts = new HashMap<>();
+        for (Object[] row : registrationRepository.countGroupedByEventId()) {
+            counts.put((UUID) row[0], ((Number) row[1]).longValue());
+        }
+        return counts;
+    }
+
+    public List<EventDto> toDtos(List<Event> events, boolean includeRegistrationUrl) {
+        if (events.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, Long> counts = getRegistrationCountMap();
+        return events.stream()
+                .map(e -> EventDto.from(e, counts.getOrDefault(e.getId(), 0L), includeRegistrationUrl))
+                .toList();
+    }
+
     public EventDto toDto(Event event) {
+        return toDto(event, true);
+    }
+
+    public EventDto toDto(Event event, boolean includeRegistrationUrl) {
         long regCount = registrationRepository.countByEventId(event.getId());
-        return EventDto.from(event, regCount);
+        return EventDto.from(event, regCount, includeRegistrationUrl);
     }
 
     private void deleteEventsByIds(List<UUID> eventIds) {
@@ -147,6 +180,10 @@ public class EventService {
         submissionRepository.clearApprovedEventByEventIds(eventIds);
         feedbackRepository.clearEventByEventIds(eventIds);
         eventRepository.deleteAllByIdInBatch(eventIds);
+    }
+
+    public boolean isEventEnded(Event event) {
+        return isExpired(event, LocalDate.now(), LocalTime.now());
     }
 
     private boolean isExpired(Event event, LocalDate today, LocalTime nowTime) {

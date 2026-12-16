@@ -51,9 +51,19 @@ public class PortalDtos {
             String adminRemarks,
             UUID approvedEventId,
             boolean registrationClosed,
+            long registrationCount,
+            long feedbackCount,
             Instant createdAt
     ) {
         public static SubmissionDto from(EventSubmission s) {
+            return from(s, 0L, 0L);
+        }
+
+        public static SubmissionDto from(EventSubmission s, long registrationCount) {
+            return from(s, registrationCount, 0L);
+        }
+
+        public static SubmissionDto from(EventSubmission s, long registrationCount, long feedbackCount) {
             return new SubmissionDto(
                     s.getId(),
                     s.getStudent().getId(),
@@ -73,10 +83,23 @@ public class PortalDtos {
                     s.getAdminRemarks(),
                     s.getApprovedEvent() != null ? s.getApprovedEvent().getId() : null,
                     s.getApprovedEvent() != null && s.getApprovedEvent().isRegistrationClosed(),
+                    registrationCount,
+                    feedbackCount,
                     s.getCreatedAt()
             );
         }
     }
+
+    public record ParticipantSummaryDto(
+            UUID studentId,
+            String regNo,
+            String fullName,
+            String department,
+            String yearOfStudy,
+            String section,
+            String phone,
+            Instant registeredAt
+    ) {}
 
     public record FeedbackRequest(
             UUID eventId,
