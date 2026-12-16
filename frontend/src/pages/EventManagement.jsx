@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Calendar, Clock, Edit2, ExternalLink, ImagePlus, Lock, MapPin, Plus, Star, Trash2, Unlock, Users } from 'lucide-react';
 import { adminApi, filesApi } from '../services/api';
 import { EVENT_CATEGORIES } from '../constants/options';
-import { formatEventTimeRange } from '../utils/format';
+import { formatEventTimeRange, isEventEnded, safeExternalUrl } from '../utils/format';
 
 const EMPTY_FORM = {
   title: '',
@@ -453,6 +453,11 @@ const EventManagement = () => {
                           Entries Closed
                         </span>
                       )}
+                      {isEventEnded(ev) && (
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-brown-800/15 text-brown-800">
+                          Ended
+                        </span>
+                      )}
                     </div>
                     <p className="text-sm text-brown-600 line-clamp-2">{ev.description}</p>
                     <div className="flex flex-wrap gap-4 text-xs font-mono text-brown-800/70">
@@ -460,9 +465,9 @@ const EventManagement = () => {
                       <span className="flex items-center gap-1"><Clock size={14} /> {formatEventTimeRange(ev.startTime, ev.endTime)}</span>
                       <span className="flex items-center gap-1"><MapPin size={14} /> {ev.venue}</span>
                       <span className="flex items-center gap-1"><Users size={14} /> {ev.registrationCount} / {ev.capacity || '∞'}</span>
-                      {ev.registrationUrl && (
+                      {safeExternalUrl(ev.registrationUrl) && (
                         <a
-                          href={ev.registrationUrl}
+                          href={safeExternalUrl(ev.registrationUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center gap-1 text-cherry hover:underline"

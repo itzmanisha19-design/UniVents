@@ -6,6 +6,8 @@ import com.univents.model.ApprovalStatus;
 import com.univents.model.Event;
 import com.univents.model.User;
 import com.univents.repository.*;
+import com.univents.util.UrlValidator;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -13,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.List;
@@ -28,6 +31,7 @@ public class EventService {
     private final EventSubmissionRepository submissionRepository;
     private final FeedbackRepository feedbackRepository;
     private final AuthService authService;
+    private final ZoneId appZone;
 
     public EventService(
             EventRepository eventRepository,
@@ -35,13 +39,15 @@ public class EventService {
             SavedEventRepository savedEventRepository,
             EventSubmissionRepository submissionRepository,
             FeedbackRepository feedbackRepository,
-            AuthService authService) {
+            AuthService authService,
+            @Value("${app.timezone:Asia/Kolkata}") String timezone) {
         this.eventRepository = eventRepository;
         this.registrationRepository = registrationRepository;
         this.savedEventRepository = savedEventRepository;
         this.submissionRepository = submissionRepository;
         this.feedbackRepository = feedbackRepository;
         this.authService = authService;
+        this.appZone = ZoneId.of(timezone);
     }
 
     @Scheduled(fixedRate = 60000)
@@ -58,8 +64,8 @@ public class EventService {
 
     @Transactional(readOnly = true)
     public List<EventDto> listApprovedEvents(String category, String search, boolean includeRegistrationUrl) {
-        LocalDate today = LocalDate.now();
-        LocalTime nowTime = LocalTime.now();
+        LocalDate today = LocalDate.now(appZone);
+        LocalTime nowTime = LocalTime.now(appZone);
         String catFilter = category == null ? "" : category.trim().toLowerCase();
         String searchFilter = search == null ? "" : search.trim().toLowerCase();
 
@@ -77,8 +83,8 @@ public class EventService {
 
     @Transactional(readOnly = true)
     public List<EventDto> listEndedApprovedEvents() {
-        LocalDate today = LocalDate.now();
-        LocalTime nowTime = LocalTime.now();
+        LocalDate today = LocalDate.now(appZone);
+        LocalTime nowTime = LocalTime.now(appZone);
 
         List<Event> ended = eventRepository.findAllByStatusOrderByEventDateAscStartTimeAscCreatedAtAsc(ApprovalStatus.APPROVED)
                 .stream()
@@ -183,7 +189,7 @@ public class EventService {
     }
 
     public boolean isEventEnded(Event event) {
-        return isExpired(event, LocalDate.now(), LocalTime.now());
+        return isExpired(event, LocalDate.now(appZone), LocalTime.now(appZone));
     }
 
     private boolean isExpired(Event event, LocalDate today, LocalTime nowTime) {
@@ -202,7 +208,7 @@ public class EventService {
     }
 
     private void validateEventDateAndTimes(LocalDate date, String startTime, String endTime) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(appZone);
         if (date.isBefore(today)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Event date must be today or in the future.");
         }
@@ -213,7 +219,7 @@ public class EventService {
                 if (!end.isAfter(start)) {
                     throw new ApiException(HttpStatus.BAD_REQUEST, "End time must be after start time.");
                 }
-                if (date.isEqual(today) && !end.isAfter(LocalTime.now())) {
+                if (date.isEqual(today) && !end.isAfter(LocalTime.now(appZone))) {
                     throw new ApiException(HttpStatus.BAD_REQUEST, "End time must be in the future for today's event.");
                 }
             } catch (DateTimeParseException ignored) {
@@ -230,8 +236,8 @@ public class EventService {
         event.setEventDate(req.date());
         event.setStartTime(req.startTime().trim());
         event.setEndTime(req.endTime() != null && !req.endTime().isBlank() ? req.endTime().trim() : null);
-        event.setPosterUrl(req.posterUrl());
-        event.setRegistrationUrl(req.registrationUrl());
+        event.setPosterUrl(UrlValidator.sanitizePosterUrl(req.posterUrl()));
+        event.setRegistrationUrl(UrlValidator.sanitizeHttpUrl(req.registrationUrl(), "Registration URL"));
         event.setFeatured(req.featured());
         event.setRegistrationClosed(req.registrationClosed());
         event.setCapacity(req.capacity());

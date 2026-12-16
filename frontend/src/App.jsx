@@ -12,6 +12,7 @@ import AdminLayout from './layouts/AdminLayout';
 
 // Pages
 import Home from './pages/Home';
+import About from './pages/About';
 import Auth from './pages/Auth';
 import AdminAuth from './pages/AdminAuth';
 import StudentDashboard from './pages/StudentDashboard';
@@ -27,13 +28,6 @@ import StudentManagement from './pages/StudentManagement';
 import FeedbackManagement from './pages/FeedbackManagement';
 import SavedEvents from './pages/SavedEvents';
 
-// Dummy components for empty routes
-const Placeholder = ({ title }) => (
-  <div className="min-h-[70vh] flex items-center justify-center bg-cream-100">
-    <h1 className="text-3xl font-bold text-brown-800">{title} - Coming Soon</h1>
-  </div>
-);
-
 function AppContent() {
   return (
     <Routes>
@@ -48,7 +42,7 @@ function AppContent() {
         </PublicRoute>
       }>
         <Route path="/" element={<Home />} />
-        <Route path="/about" element={<Placeholder title="About UniVents" />} />
+        <Route path="/about" element={<About />} />
       </Route>
 
       {/* 

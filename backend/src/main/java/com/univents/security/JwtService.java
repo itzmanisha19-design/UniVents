@@ -3,6 +3,8 @@ package com.univents.security;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -14,12 +16,25 @@ import java.util.UUID;
 @Service
 public class JwtService {
 
+    private static final Logger log = LoggerFactory.getLogger(JwtService.class);
+    private static final String DEFAULT_DEV_SECRET = "change-me-local-dev-secret-key-minimum-32-chars";
+
     private final SecretKey signingKey;
     private final long expirationMs;
 
     public JwtService(
             @Value("${app.jwt.secret}") String secret,
-            @Value("${app.jwt.expiration-ms}") long expirationMs) {
+            @Value("${app.jwt.expiration-ms}") long expirationMs,
+            @Value("${app.jwt.require-custom-secret:false}") boolean requireCustomSecret) {
+        if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException("JWT_SECRET must be at least 32 characters long.");
+        }
+        if (DEFAULT_DEV_SECRET.equals(secret)) {
+            if (requireCustomSecret) {
+                throw new IllegalStateException("Default dev JWT_SECRET is forbidden when app.jwt.require-custom-secret=true.");
+            }
+            log.warn("Using default dev JWT_SECRET. Set JWT_SECRET environment variable before deploying to production!");
+        }
         this.signingKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.expirationMs = expirationMs;
     }

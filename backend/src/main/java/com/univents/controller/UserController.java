@@ -6,6 +6,7 @@ import com.univents.security.UserPrincipal;
 import com.univents.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,6 +21,7 @@ public class UserController {
     }
 
     @PutMapping("/me/profile")
+    @PreAuthorize("hasRole('STUDENT')")
     public ResponseEntity<UserDto> updateProfile(
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody UpdateProfileRequest request) {

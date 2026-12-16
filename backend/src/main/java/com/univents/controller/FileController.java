@@ -20,13 +20,15 @@ public class FileController {
 
     @PostMapping("/upload")
     public ResponseEntity<Map<String, String>> uploadPoster(@RequestParam("file") MultipartFile file) {
-        String relativePath = fileStorageService.storePoster(file);
-        String fullUrl = ServletUriComponentsBuilder.fromCurrentContextPath()
-                .path(relativePath)
-                .toUriString();
+        String storedLocation = fileStorageService.storePoster(file);
+        String fullUrl = storedLocation.startsWith("http://") || storedLocation.startsWith("https://")
+                ? storedLocation
+                : ServletUriComponentsBuilder.fromCurrentContextPath()
+                        .path(storedLocation)
+                        .toUriString();
         return ResponseEntity.ok(Map.of(
                 "url", fullUrl,
-                "path", relativePath
+                "path", storedLocation
         ));
     }
 }

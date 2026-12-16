@@ -5,6 +5,7 @@ import com.univents.dto.PortalDtos.*;
 import com.univents.exception.ApiException;
 import com.univents.model.*;
 import com.univents.repository.*;
+import com.univents.util.UrlValidator;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -132,8 +133,8 @@ public class StudentPortalService {
         submission.setProposedTime(req.proposedTime().trim());
         submission.setProposedEndTime(req.proposedEndTime() != null && !req.proposedEndTime().isBlank() ? req.proposedEndTime().trim() : null);
         submission.setProposedVenue(req.proposedVenue().trim());
-        submission.setPosterUrl(req.posterUrl());
-        submission.setRegistrationUrl(req.registrationUrl());
+        submission.setPosterUrl(UrlValidator.sanitizePosterUrl(req.posterUrl()));
+        submission.setRegistrationUrl(UrlValidator.sanitizeHttpUrl(req.registrationUrl(), "Registration URL"));
         submission.setClubName(req.clubName());
         submission.setStatus(ApprovalStatus.PENDING);
 
@@ -237,6 +238,9 @@ public class StudentPortalService {
             }
             if (!eventService.isEventEnded(event)) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "Feedback portal for this event opens only after the event is over.");
+            }
+            if (feedbackRepository.existsByEventIdAndStudentId(event.getId(), studentId)) {
+                throw new ApiException(HttpStatus.CONFLICT, "You have already submitted feedback for this event.");
             }
             feedback.setEvent(event);
         }

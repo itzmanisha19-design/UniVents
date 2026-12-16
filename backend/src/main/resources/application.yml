@@ -36,12 +36,15 @@ spring:
 
 server:
   port: ${PORT:8080}
+  forward-headers-strategy: framework
 
 app:
+  timezone: ${APP_TIMEZONE:Asia/Kolkata}
   jwt:
     # Set JWT_SECRET in backend/.env or environment variables (256-bit+ random string)
     secret: ${JWT_SECRET:change-me-local-dev-secret-key-minimum-32-chars}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+    require-custom-secret: ${JWT_REQUIRE_CUSTOM_SECRET:false}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174}
   admin:
@@ -49,4 +52,8 @@ app:
     seed-password: ${ADMIN_PASSWORD:}
   upload:
     dir: ${UPLOAD_DIR:uploads/posters}
+  supabase:
+    url: ${SUPABASE_URL:}
+    service-key: ${SUPABASE_SERVICE_ROLE_KEY:}
+    storage-bucket: ${SUPABASE_STORAGE_BUCKET:posters}
 

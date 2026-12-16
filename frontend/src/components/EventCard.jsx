@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Bookmark, Calendar, Check, ExternalLink, Lock, MapPin, Ticket, Users } from 'lucide-react';
 import { format } from 'date-fns';
-import { formatEventTimeRange } from '../utils/format';
+import { formatEventTimeRange, safeExternalUrl } from '../utils/format';
 import { useAuth } from '../context/AuthContext';
 
 const EventCard = ({
@@ -15,7 +15,8 @@ const EventCard = ({
 }) => {
   const { userData } = useAuth();
   const dateStr = event.date ? format(new Date(event.date), 'MMMM d, yyyy') : 'TBA';
-  const hasForm = Boolean(event.registrationUrl && event.registrationUrl.trim());
+  const safeFormUrl = safeExternalUrl(event.registrationUrl);
+  const hasForm = Boolean(safeFormUrl);
   const storageKey = `univents_form_opened_${userData?.id || 'guest'}_${event.id}`;
 
   const [formOpened, setFormOpened] = useState(
@@ -131,11 +132,11 @@ const EventCard = ({
           </div>
         </div>
 
-        {(onToggleRegister || event.registrationUrl || event.registrationClosed) && (
+        {(onToggleRegister || safeFormUrl || event.registrationClosed) && (
           <div className={`mt-auto ${compact ? 'pt-3 space-y-1.5' : 'pt-4 space-y-2'} border-t border-cream-200`}>
-            {event.registrationUrl && !event.registrationClosed && (
+            {safeFormUrl && !event.registrationClosed && (
               <a
-                href={event.registrationUrl}
+                href={safeFormUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={handleOpenForm}

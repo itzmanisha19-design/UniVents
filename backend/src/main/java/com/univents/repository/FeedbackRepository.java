@@ -23,6 +23,8 @@ public interface FeedbackRepository extends JpaRepository<Feedback, UUID> {
     @Query("select f.event.id, count(f) from Feedback f where f.event is not null group by f.event.id")
     List<Object[]> countGroupedByEventId();
 
+    boolean existsByEventIdAndStudentId(UUID eventId, UUID studentId);
+
     @Modifying
     @Query("update Feedback f set f.event = null where f.event.id in :eventIds")
     void clearEventByEventIds(@Param("eventIds") Collection<UUID> eventIds);

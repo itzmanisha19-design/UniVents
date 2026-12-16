@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Calendar, CheckCircle, Clock, ExternalLink, MapPin, User, XCircle } from 'lucide-react';
 import { adminApi } from '../services/api';
-import { formatEventTimeRange } from '../utils/format';
+import { formatEventTimeRange, safeExternalUrl } from '../utils/format';
 
 const SubmissionManagement = () => {
   const [submissions, setSubmissions] = useState([]);
@@ -212,9 +212,9 @@ const SubmissionManagement = () => {
                         <MapPin size={11} className="shrink-0" /> {sub.proposedVenue}
                       </span>
                       {sub.clubName && <span className="truncate">Club: {sub.clubName}</span>}
-                      {sub.registrationUrl && (
+                      {safeExternalUrl(sub.registrationUrl) && (
                         <a
-                          href={sub.registrationUrl}
+                          href={safeExternalUrl(sub.registrationUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center gap-1 text-cherry hover:underline font-bold"
@@ -328,9 +328,9 @@ const SubmissionManagement = () => {
                     </div>
                     <div className="flex flex-wrap items-center gap-x-2.5">
                       <span className="flex items-center gap-1 truncate"><MapPin size={11} /> {ev.venue}</span>
-                      {ev.registrationUrl && (
+                      {safeExternalUrl(ev.registrationUrl) && (
                         <a
-                          href={ev.registrationUrl}
+                          href={safeExternalUrl(ev.registrationUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center gap-1 text-cherry hover:underline font-bold"
