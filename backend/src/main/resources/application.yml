@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: univents-backend
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:backend/.env[.properties]
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/univents}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  sql:
+    init:
+      mode: never
+
+server:
+  port: ${PORT:8080}
+
+app:
+  jwt:
+    # Set JWT_SECRET in backend/.env or environment variables (256-bit+ random string)
+    secret: ${JWT_SECRET:change-me-local-dev-secret-key-minimum-32-chars}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174}
+  admin:
+    seed-email: ${ADMIN_EMAIL:}
+    seed-password: ${ADMIN_PASSWORD:}
+  upload:
+    dir: ${UPLOAD_DIR:uploads/posters}
+

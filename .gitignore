@@ -1,0 +1,51 @@
+# Environment & Secret Files (never commit real credentials)
+.env
+.env.*
+!.env.example
+
+# Keys, Certificates & Cloud Service Accounts
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*serviceAccount*.json
+*firebase-adminsdk*.json
+supabase/.temp/
+
+# Uploaded Media / User Data
+uploads/
+backend/uploads/
+
+# Java / Maven Build Output
+target/
+backend/target/
+*.class
+*.jar
+*.war
+hs_err_pid*
+
+# Node / Frontend Build Output
+node_modules/
+frontend/node_modules/
+dist/
+dist-ssr/
+frontend/dist/
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDE & OS Files
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
